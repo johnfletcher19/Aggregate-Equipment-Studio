@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14212d">
+  <meta name="description" content="Configure stackers, conveyors and crushers in Aggregate Equipment Studio. Explore live 3D models, equipment options and source-backed pricing.">
+  <title>Aggregate Equipment Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='7' fill='%23172632'/%3E%3Cpath d='m8 23 24-9v5L8 28zm4 6 4-1 3 5h-4zm12-8 4-2 4 14h-4z' fill='%23f1be43'/%3E%3C/svg%3E">
+  <script>try{const saved=localStorage.getItem('aggregate-studio-theme');document.documentElement.dataset.theme=saved==='dark'||saved==='light'?saved:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{document.documentElement.dataset.theme='light';}</script>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#configuration">Skip to configuration</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Aggregate Equipment Studio home"><svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="7"/><path d="m8 23 24-9v5L8 28zm4 6 4-1 3 5h-4zm12-8 4-2 4 14h-4z"/></svg><span class="brand-name"><strong>Aggregate</strong><span>Equipment Studio</span></span></a>
+    <nav aria-label="Main navigation">
+      <button class="nav-active" id="nav-configure">Configure</button>
+      <button id="nav-saved">Saved builds <span id="saved-count">0</span></button>
+      <button id="nav-sources">Pricing sources</button>
+    </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 14.1A8.5 8.5 0 0 1 9.9 3.6 8.5 8.5 0 1 0 20.4 14.1Z"/></svg><svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg><span id="theme-label">Dark mode</span></button>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">AGGREGATE EQUIPMENT, CONFIGURED.</p><h1>Built around your operation.</h1><p>Explore the equipment. Make it yours. See it take shape.</p></div>
+      <button class="button secondary" id="new-build"><span aria-hidden="true">＋</span> New build</button>
+    </div>
+    <div class="family-tabs" role="tablist" aria-label="Equipment category">
+      <button class="family-tab" role="tab" aria-selected="true" data-family="stacker"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M8 27 65 7l3 6L11 33M14 26l8 3 5-8 8 3 4-9 9 3 4-8M31 25l5 8h18L47 20M37 33h21"/><circle cx="39" cy="34" r="4"/><circle cx="55" cy="34" r="4"/></svg><span><strong>Radial stackers</strong><small>Build your stockpile</small></span><span class="tab-indicator" aria-hidden="true"></span></button>
+      <button class="family-tab" role="tab" aria-selected="false" data-family="conveyor"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M7 18h66v8H7zM10 26l7-8 7 8 7-8 7 8 7-8 7 8 7-8 7 8M20 26l-4 8m44-8 4 8M10 35h12m36 0h12"/></svg><span><strong>Transfer conveyors</strong><small>Keep material moving</small></span><span class="tab-indicator" aria-hidden="true"></span></button>
+      <button class="family-tab" role="tab" aria-selected="false" data-family="crusher"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="m13 6 22 3-5 12H18zM34 12h21l7 15H27zM7 28h57v7H7zM60 23l13-9 3 4-13 11M14 31h43M39 12v-6h13v6"/><circle cx="16" cy="32" r="3"/><circle cx="54" cy="32" r="3"/></svg><span><strong>Crushing plants</strong><small>Find your crushing solution</small></span><span class="tab-indicator" aria-hidden="true"></span></button>
+    </div>
+    <section class="workspace" aria-label="Equipment builder">
+      <aside class="configuration" id="configuration" tabindex="-1">
+        <div class="panel-heading"><div><p class="eyebrow">YOUR EQUIPMENT</p><h2>Configure your build</h2></div><span class="step-badge">LIVE</span></div>
+        <div class="config-scroll">
+          <section class="control-section"><h3><span>01</span> Equipment platform</h3><label for="model">Model / pricing basis</label><select id="model"></select><p id="model-description" class="field-note"></p><div id="manufacturer-note" class="manufacturer-note"></div></section>
+          <section class="control-section" id="dimension-section"><h3><span>02</span> Dimensions & setup</h3><div class="field-pair"><div><label for="length" id="length-label">Conveyor length</label><select id="length"></select></div><div><label for="width" id="width-label">Belt width</label><select id="width"></select></div></div><div class="angle-label"><label for="angle">Operating incline</label><output id="angle-output" for="angle">18°</output></div><input id="angle" type="range" min="5" max="18" step="0.5" value="18"><p class="field-note" id="dimension-note">Dimensions update the model in real time.</p></section>
+          <section class="control-section"><h3><span>03</span> Equipment options</h3><div id="options-list"></div></section>
+          <section class="control-section finish-section"><h3><span>04</span> Finish</h3><div class="color-options" role="group" aria-label="Equipment finish"><button data-color="#e3aa22" class="swatch yellow" title="Quarry yellow" aria-label="Quarry yellow" aria-pressed="true"></button><button data-color="#0079b8" class="swatch blue" title="Industrial blue" aria-label="Industrial blue" aria-pressed="false"></button><button data-color="#e7e9e9" class="swatch white" title="Equipment white" aria-label="Equipment white" aria-pressed="false"></button><span id="finish-label">Quarry yellow</span></div><p class="field-note">Visualization only. Finish availability requires confirmation.</p></section>
+        </div>
+      </aside>
+      <div class="model-column">
+        <div class="model-stage">
+          <div class="model-title"><p class="eyebrow" id="model-eyebrow">EQUIPMENT VISUALIZATION</p><h2 id="model-title">Radial stacker</h2><span class="model-subtitle" id="model-subtitle">36 in × 80 ft</span></div>
+          <div class="model-status"><span></span> LIVE 3D MODEL</div>
+          <div id="viewer" role="img" aria-label="Interactive 3D equipment model. Use the view controls to change the camera."><div class="loading-model">Building your equipment model…</div></div>
+          <div class="view-toolbar" role="group" aria-label="Model views"><button data-view="perspective" aria-pressed="true">3D</button><button data-view="side" aria-pressed="false">Side</button><button data-view="top" aria-pressed="false">Top</button><span></span><button id="rotate" aria-pressed="false" title="Auto-rotate model">Rotate</button><button id="dimensions" aria-pressed="false" title="Show model dimensions">Dimensions</button><button id="reset-view" aria-label="Reset model view" title="Reset view">⟲</button></div>
+          <div class="model-bottom"><div class="viewer-hint"><svg width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><rect x="3" y="1" width="10" height="17" rx="5"/><path d="M8 1v6"/></svg> Drag to orbit <span>·</span> Scroll to zoom</div><button id="operate" aria-pressed="false"><span aria-hidden="true">▷</span> Run equipment</button></div>
+          <div class="concept-note">Concept model · accessories shown schematically</div>
+        </div>
+        <div class="spec-strip" id="spec-strip" aria-label="Equipment specifications"></div>
+        <div class="build-bar"><div class="build-price"><p class="eyebrow" id="price-label">EQUIPMENT PRICING</p><div id="price-total" aria-live="polite">Quote required</div><p id="price-caption">Select a public reference model to explore published pricing.</p></div><div class="build-actions"><button class="button secondary" id="save-build">Save build</button><button class="button primary" id="review-build">Review build <span aria-hidden="true">＋</span></button></div></div>
+        <p class="pricing-footnote" id="pricing-footnote">Preliminary configuration. Pricing and final engineering require supplier approval.</p>
+      </div>
+    </section>
+    <div class="workspace-footer"><span><strong>From concept to conversation.</strong> Your configuration is the starting point.</span><div><button id="share-build">Copy build link</button><button id="export-model">Export 3D model</button><button id="import-build">Import build</button></div></div>
+  </main>
+  <footer class="site-footer"><span>AGGREGATE EQUIPMENT STUDIO</span><p>Equipment planning, made visual. · No order or quote is submitted.</p><button id="footer-sources">View pricing methodology</button></footer>
+  <dialog id="review-dialog" class="review-dialog"><div class="dialog-header"><div><p class="eyebrow">YOUR EQUIPMENT, DEFINED.</p><h2>Build summary</h2></div><button class="icon-button close-dialog" aria-label="Close build summary">×</button></div><div class="dialog-body"><div class="summary-top"><img id="summary-image" alt="Configured equipment model"><div><span class="pill" id="summary-family"></span><h3 id="summary-title"></h3><p id="summary-description"></p><div class="summary-fields"><label for="build-name">Build name<input id="build-name" maxlength="80" placeholder="e.g. North quarry expansion"></label><label for="customer-company">Company / project<input id="customer-company" maxlength="100" placeholder="Optional"></label></div></div></div><div class="summary-grid"><section><h3>Build specifications</h3><dl id="summary-specs"></dl></section><section><h3>Equipment & options</h3><div id="summary-lines"></div><div class="summary-total"><span id="summary-total-label">Published subtotal</span><strong id="summary-total"></strong></div><p class="field-note" id="summary-pricing-note"></p></section></div><div class="summary-disclaimer"><strong>Ready for a supplier conversation.</strong><p>Prices shown are public reference prices from the named supplier, in USD. They are not binding supplier quotes. Unpriced items require a quote. Freight, tax, installation and commissioning are excluded. The 3D model illustrates configuration choices and is not an engineering drawing.</p></div><div id="summary-sources" class="summary-sources"></div></div><div class="dialog-actions"><button class="button secondary" id="save-summary">Save build</button><button class="button secondary" id="export-json">Export build</button><button class="button secondary" id="print-build">Print / PDF</button><button class="button primary" id="download-rfq">Download RFQ</button></div></dialog>
+  <dialog id="saved-dialog"><div class="dialog-header"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF.</p><h2>Saved builds</h2></div><button class="icon-button close-dialog" aria-label="Close saved builds">×</button></div><div class="dialog-body"><p class="field-note">Saved in this browser. Export a build to keep a portable copy.</p><div id="saved-list"></div></div></dialog>
+  <dialog id="sources-dialog"><div class="dialog-header"><div><p class="eyebrow">A CLEAR BASIS FOR EVERY NUMBER.</p><h2>Pricing & specifications</h2></div><button class="icon-button close-dialog" aria-label="Close pricing sources">×</button></div><div class="dialog-body"><div class="source-intro"><strong>Real references. Honest totals.</strong><p>Standard concept configurations require a supplier quote. Published reference equipment uses the exact prices listed by the supplier identified in its source. Option prices apply only where the source and equipment match; all other selected options are marked “Quote required.”</p><p>USD prices are snapshots, not binding offers. Availability and final specifications need supplier confirmation. No fabricated option premiums are used.</p></div><div id="sources-list"></div></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+  <noscript><div class="noscript">Enable JavaScript to configure equipment and view the interactive model.</div></noscript>
+</body>
+</html>
