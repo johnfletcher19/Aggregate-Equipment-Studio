@@ -5,8 +5,11 @@ const money = value => new Intl.NumberFormat('en-US', {style:'currency',currency
 const number = value => Number(value.toFixed(2)).toString();
 const element = (tag, text, className) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; };
 const text = (id, value) => { $(id).textContent = value; };
-const STORAGE = 'mellott-studio-builds-v2';
-const AUTOSAVE = 'mellott-studio-current-v2';
+const STORAGE = 'aggregate-studio-builds-v2';
+const LEGACY_STORAGE = 'mellott-studio-builds-v2';
+const AUTOSAVE = 'aggregate-studio-current-v2';
+const LEGACY_AUTOSAVE = 'mellott-studio-current-v2';
+let theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 let config = defaultConfig();
 let viewer = null;
 let savedId = null;
@@ -22,7 +25,8 @@ function toast(message) { text('toast',message); $('toast').classList.add('visib
 function storageRead(key,fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
 function storageWrite(key,value) { try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch { toast('Browser storage is unavailable. Export your build to keep a copy.'); return false; } }
 function cleanString(value,max=100) { return typeof value === 'string' ? value.slice(0,max).replace(/[\u0000-\u001f]/g,'') : ''; }
-function builds() { const data = storageRead(STORAGE,[]); return Array.isArray(data) ? data.filter(x=>x && typeof x==='object' && typeof x.id==='string' && x.config && typeof x.config==='object').slice(0,50) : []; }
+function builds() { const data = (storageRead(STORAGE,null) ?? storageRead(LEGACY_STORAGE,[])); return Array.isArray(data) ? data.filter(x=>x && typeof x==='object' && typeof x.id==='string' && x.config && typeof x.config==='object').slice(0,50) : []; }
+function clearSharedLink() { if(location.hash.startsWith('#build=')) history.replaceState(null,'',location.pathname+location.search); }
 function stamp() { return new Date().toISOString(); }
 function filename(extension) { return (buildName || `${config.family}-${config.width}x${number(config.length)}`).toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').slice(0,80) + '.' + extension; }
 function download(content,type,name) { const url=URL.createObjectURL(new Blob([content],{type})); const a=element('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),5000); }
@@ -31,7 +35,7 @@ try {
   if (location.hash.startsWith('#build=')) {
     if (location.hash.length > 12000) throw Error('Build link is too large.');
     restore(JSON.parse(decodeURIComponent(location.hash.slice(7))));
-  } else { const current=storageRead(AUTOSAVE,null); if(current) restore(current); }
+  } else { const current=(storageRead(AUTOSAVE,null) ?? storageRead(LEGACY_AUTOSAVE,null)); if(current) restore(current); }
 } catch { toast('That build link could not be opened. A new build is ready.'); }
 
 function makeSelect(id,values,value,format) { const control=$(id); control.replaceChildren(...values.map(v=>{const o=element('option',format(v));o.value=v;return o;}));control.value=value;control.disabled=values.length===1; }
@@ -63,17 +67,17 @@ function specs() {
 function selectedSpecs() {
   const model=getModel(config);
   return [
-    {label:'Manufacturer',value:model.manufacturer},
+    {label:'Platform',value:model.label},
     {label:config.family==='crusher'?'Reference overall length':'Conveyor length',value:`${number(config.length)} ft`},
     {label:config.modelId==='metso-np13'?'Feed opening width':config.family==='crusher'?'Discharge belt width':'Belt width',value:`${config.width} in`},
     ...(config.family==='crusher'?[]:[{label:'Illustrated incline',value:`${config.angle}°`}]),
-    {label:'Illustrated finish',value:finishName()},...model.specs
+    {label:'Illustrated finish',value:finishName()},...model.specs.filter(spec=>spec.label!=='Manufacturer')
   ];
 }
-function finishName() { return {'#e3aa22':'Quarry yellow','#0079b8':'Mellott blue','#e7e9e9':'Equipment white'}[config.color] || 'Custom finish'; }
+function finishName() { return {'#e3aa22':'Quarry yellow','#0079b8':'Industrial blue','#e7e9e9':'Equipment white'}[config.color] || 'Custom finish'; }
 function update(rebuildOptions=true) {
   config=normalizeConfig(config);
-  if(location.hash.startsWith('#build=')) history.replaceState(null,'',location.pathname+location.search);
+  clearSharedLink();
   const model=getModel(config), price=priceConfiguration(config);
   familyDrafts[config.family]=structuredClone(config);
   document.querySelectorAll('[data-family]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.family===config.family));b.tabIndex=b.dataset.family===config.family?0:-1;});
@@ -88,22 +92,39 @@ function update(rebuildOptions=true) {
   text('angle-output',`${config.angle}°`);
   text('dimension-note',config.family==='crusher'?'Published reference dimensions. Plant layout and accessory geometry are schematic.':config.modelId.startsWith('ironcity')?'Incline is a visualization setting; confirm operating limits with the supplier.':'Dimensions follow published ranges. Incline and discharge height are illustrative.');
   text('model-description',model.description);
-  text('manufacturer-note',model.manufacturer==='Mellott'?'Mellott platform · supplier quote required':'Separate supplier reference · not a Mellott price');
-  text('model-eyebrow',model.manufacturer.toUpperCase());
-  text('model-title',config.family==='crusher'?model.label.replace('Mellott ','').replace('Metso ',''):FAMILIES[config.family].label);
+  text('manufacturer-note',price.base===null?'Application-specific platform · supplier quote required':'Published supplier reference · exact equipment source linked in review');
+  text('model-eyebrow','EQUIPMENT VISUALIZATION');
+  text('model-title',config.family==='crusher'?model.label:FAMILIES[config.family].label);
   text('model-subtitle',config.family==='crusher'?`${model.crusherType.toUpperCase()} · schematic equipment model`:`${config.width} in × ${number(config.length)} ft · ${config.angle}° incline`);
   if(rebuildOptions) optionsRender();
   $('spec-strip').replaceChildren(...specs().map(spec=>{const div=element('div');div.append(element('dt',spec.label),element('dd',spec.value));return div;}));
   text('price-label',price.base===null?'SUPPLIER PRICING':price.quoteRequired?'PUBLISHED SUBTOTAL · USD':'ADVERTISED STARTING PRICE · USD');
   text('price-total',price.base===null?'Quote required':money(price.knownTotal));
   text('price-caption',price.base===null?'Base equipment and selected options need a current supplier quote.':price.quoteRequired?`${price.quoteItems.length} selected option${price.quoteItems.length===1?'':'s'} require a quote and are excluded.`:'Exact listed equipment size. Freight, tax and installation excluded.');
-  text('pricing-footnote',price.base===null?(config.family==='stacker'?'For published prices, choose an Iron City Supply reference model under “Equipment platform.”':'Specifications from official product sources. Supplier quote required for equipment and options.'):`Iron City Supply public reference · checked Dec 13, 2026 · not a Mellott quote`);
+  text('pricing-footnote',price.base===null?(config.family==='stacker'?'For published prices, choose a price reference under “Equipment platform.”':'Specifications from official product sources. Supplier quote required for equipment and options.'):`Published reference · checked Dec 13, 2026 · see exact supplier scope in build review`);
   document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===config.color)));
   text('finish-label',finishName());
   if(viewer) viewer.update(config);
   storageWrite(AUTOSAVE,{config,name:buildName,company});
   text('saved-count',builds().length);
 }
+
+function applyTheme(value) {
+  theme = value === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === 'dark';
+  $('theme-toggle').setAttribute('aria-pressed', String(isDark));
+  $('theme-toggle').setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+  $('theme-toggle').title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  text('theme-label', isDark ? 'Light mode' : 'Dark mode');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', isDark ? '#101820' : '#f4f5f6');
+  viewer?.setTheme(theme);
+}
+applyTheme(theme);
+$('theme-toggle').addEventListener('click', () => {
+  applyTheme(theme === 'dark' ? 'light' : 'dark');
+  try { localStorage.setItem('aggregate-studio-theme', theme); } catch { /* Theme remains available for the current session. */ }
+});
 
 $('model').addEventListener('change',()=>{const m=MODELS.find(m=>m.id===$('model').value);config={...config,modelId:m.id,length:m.length,width:m.width,angle:m.angle};update();});
 $('length').addEventListener('change',()=>{config.length=Number($('length').value);update(false);});
@@ -142,8 +163,8 @@ function summary() {
   showDialog('review-dialog');
 }
 $('review-build').addEventListener('click',summary);
-$('build-name').addEventListener('input',()=>{buildName=cleanString($('build-name').value,80);storageWrite(AUTOSAVE,{config,name:buildName,company});});
-$('customer-company').addEventListener('input',()=>{company=cleanString($('customer-company').value,100);storageWrite(AUTOSAVE,{config,name:buildName,company});});
+$('build-name').addEventListener('input',()=>{clearSharedLink();buildName=cleanString($('build-name').value,80);storageWrite(AUTOSAVE,{config,name:buildName,company});});
+$('customer-company').addEventListener('input',()=>{clearSharedLink();company=cleanString($('customer-company').value,100);storageWrite(AUTOSAVE,{config,name:buildName,company});});
 function save(){
   const list=builds(); const id=savedId||globalThis.crypto?.randomUUID?.()||String(Date.now());
   const item={id,name:buildName||`${FAMILIES[config.family].label} · ${config.width} × ${number(config.length)}`,company,config:normalizeConfig(config),updated:stamp()};
@@ -165,12 +186,12 @@ function renderSaved(){
   }));
 }
 $('nav-saved').addEventListener('click',()=>{renderSaved();showDialog('saved-dialog');});
-function payload(){ return {schemaVersion:2,name:buildName,company,config:normalizeConfig(config),exportedAt:stamp(),pricing:priceConfiguration(config),notice:'Demonstration only. Public reference prices are not Mellott quotations. Unknown prices require a quote.'}; }
+function payload(){ return {schemaVersion:2,name:buildName,company,config:normalizeConfig(config),exportedAt:stamp(),pricing:priceConfiguration(config),notice:'Demonstration only. Public reference prices are not binding supplier quotations. Unknown prices require a quote.'}; }
 $('export-json').addEventListener('click',()=>{download(JSON.stringify(payload(),null,2),'application/json',filename('json'));toast('Portable build exported.');});
 $('print-build').addEventListener('click',()=>window.print());
 $('download-rfq').addEventListener('click',()=>{
   const model=getModel(config),price=priceConfiguration(config);
-  const lines=['REQUEST FOR QUOTATION — DRAFT','Mellott Equipment Studio',`Prepared: ${stamp().slice(0,10)}`,`Build: ${buildName||model.label}`,`Company / project: ${company||'Not provided'}`,'',`Equipment: ${model.label}`,`Supplier: ${model.manufacturer}`,'',...selectedSpecs().map(s=>`${s.label}: ${s.value}`),'','EQUIPMENT & SELECTED OPTIONS',...pricingLines().map(l=>`${l.label}: ${l.amount===null?'Quote required':money(l.amount)+' USD'}`),'',`Published subtotal: ${price.base===null?'Quote required':money(price.knownTotal)+' USD'}`,price.basis,'','Please provide a written quotation with equipment scope, confirmed specifications, option compatibility, lead time, freight, tax, installation and commissioning.','No request has been sent from this demonstration.','Conceptual model is not a fabrication or engineering drawing.','','SOURCES',...new Set([...model.sourceIds,price.sourceId,...price.lines.map(l=>l.sourceId)].filter(Boolean).map(id=>SOURCES.find(s=>s.id===id)?.url).filter(Boolean))];
+  const lines=['REQUEST FOR QUOTATION — DRAFT','Aggregate Equipment Studio',`Prepared: ${stamp().slice(0,10)}`,`Build: ${buildName||model.label}`,`Company / project: ${company||'Not provided'}`,'',`Equipment: ${model.label}`,'Supplier: To be selected; see pricing reference source','',...selectedSpecs().map(s=>`${s.label}: ${s.value}`),'','EQUIPMENT & SELECTED OPTIONS',...pricingLines().map(l=>`${l.label}: ${l.amount===null?'Quote required':money(l.amount)+' USD'}`),'',`Published subtotal: ${price.base===null?'Quote required':money(price.knownTotal)+' USD'}`,price.basis,'','Please provide a written quotation with equipment scope, confirmed specifications, option compatibility, lead time, freight, tax, installation and commissioning.','No request has been sent from this demonstration.','Conceptual model is not a fabrication or engineering drawing.','','SOURCES',...new Set([...model.sourceIds,price.sourceId,...price.lines.map(l=>l.sourceId)].filter(Boolean).map(id=>SOURCES.find(s=>s.id===id)?.url).filter(Boolean))];
   download(lines.join('\n'),'text/plain;charset=utf-8',filename('rfq.txt'));toast('RFQ draft downloaded. Ready to share with your supplier.');
 });
 $('share-build').addEventListener('click',async()=>{
@@ -194,6 +215,7 @@ try {
   const { EquipmentViewer }=await import('./viewer.js');
   $('viewer').replaceChildren();
   viewer=new EquipmentViewer($('viewer'));
+  viewer.setTheme(theme);
   viewer.update(config);
 } catch(error) {
   console.error('3D viewer initialization failed',error);

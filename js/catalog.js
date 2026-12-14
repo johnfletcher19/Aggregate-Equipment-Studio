@@ -61,7 +61,7 @@ export const SOURCES = [
   {
     id: 'ironcity-diesel', title: 'Iron City Supply 36 × 60 diesel hydraulic radial stacker',
     url: 'https://ironcitysupply.com/products/36x60-diesel-hydraulic-radial-stacker', checked: CHECKED,
-    note: 'Advertised USD starting price $54,300, optional power travel $4,320, optional belt scraper $970. These prices apply only to this exact Iron City Supply configuration.'
+    note: 'Advertised USD starting price $54,300, optional power travel $4,320, optional belt scraper $970. Listed engine: Perkins 403-11. These prices apply only to this exact Iron City Supply configuration.'
   },
 ];
 
@@ -82,63 +82,63 @@ export const FAMILIES = {
 
 export const MODELS = [
   {
-    id: 'mellott-radial', family: 'stacker', label: 'Mellott MC Radial', manufacturer: 'Mellott',
+    id: 'mellott-radial', family: 'stacker', label: 'Radial Stacker', manufacturer: 'Mellott',
     description: 'Portable radial conveyor with a truss frame, pivot plate, and adjustable front boom.',
     length: 80, width: 36, angle: 14, lengths: [60, 80, 100], widths: [30, 36, 42], angles: [4.5, 18],
     specs: [{label:'Drive range',value:'20–30 HP'}, {label:'Belt speed',value:'350 FPM'}, {label:'Frame',value:'24–42 in truss'}, {label:'Standard belt',value:'2-ply · 220 PIW'}],
     sourceIds: ['mellott-radial', 'mellott-line'],
-    pricingNote: 'Mellott publishes specifications and options. A current base and option quotation is required.'
+    pricingNote: 'Platform dimensions and options follow the cited equipment reference. A current base and option quotation is required.'
   },
   {
-    id: 'ironcity-radial', family: 'stacker', label: 'Iron City Supply Electric · price reference', manufacturer: 'Iron City Supply',
-    description: 'Manufacturer-listed electric radial stackers. A separate market reference for published pricing.',
+    id: 'ironcity-radial', family: 'stacker', label: 'Electric Radial Stacker · price reference', manufacturer: 'Iron City Supply',
+    description: 'Electric radial stacker platform with published prices tied to exact supplier-listed sizes.',
     length: 60, width: 36, angle: 14, lengths: [60, 80, 100], widths: [30, 36], angles: [4.5, 18],
-    specs: [{label:'Pricing',value:'Published starting prices'}, {label:'36 × 60 drive',value:'15 HP electric'}, {label:'36 × 60 belt',value:'2-ply · 220 PIW'}, {label:'Manufacturer',value:'Iron City Supply'}],
+    specs: [{label:'Pricing',value:'Published starting prices'}, {label:'36 × 60 drive',value:'15 HP electric'}, {label:'36 × 60 belt',value:'2-ply · 220 PIW'}, {label:'Reference basis',value:'Exact supplier listing'}],
     sourceIds: ['ironcity-electric', 'ironcity-30-60', 'ironcity-30-80', 'ironcity-30-100', 'ironcity-36-80', 'ironcity-36-100'],
-    pricingNote: 'Exact advertised size prices from Iron City Supply. Options, availability, freight, and tax require seller confirmation. These are not Mellott prices.'
+    pricingNote: 'Prices apply only to the exact supplier-listed reference sizes. Options, availability, freight, and tax require seller confirmation; custom equipment requires its own quotation.'
   },
   {
-    id: 'ironcity-diesel', family: 'stacker', label: 'Iron City Supply 36 × 60 Diesel · price reference', manufacturer: 'Iron City Supply',
-    description: '36 × 60 diesel hydraulic radial stacker with an exact advertised power-travel option price.',
+    id: 'ironcity-diesel', family: 'stacker', label: 'Diesel Hydraulic Stacker · price reference', manufacturer: 'Iron City Supply',
+    description: '36 in × 60 ft diesel hydraulic radial stacker reference with an exact advertised power-travel option price.',
     length: 60, width: 36, angle: 14, lengths: [60], widths: [36], angles: [4.5, 18],
-    specs: [{label:'Engine',value:'Perkins 403-11'}, {label:'Hydraulics',value:'10 GPM @ 1,600 PSI'}, {label:'Belt',value:'3-ply · 330 PIW'}, {label:'Truss depth',value:'36 in'}],
+    specs: [{label:'Drive type',value:'Diesel hydraulic'}, {label:'Hydraulics',value:'10 GPM @ 1,600 PSI'}, {label:'Belt',value:'3-ply · 330 PIW'}, {label:'Truss depth',value:'36 in'}],
     sourceIds: ['ironcity-diesel'],
-    pricingNote: 'Exact Iron City Supply published starting price. Power travel is a published $4,320 option for this model only. Confirm final price and availability with the seller.'
+    pricingNote: 'Published starting price for the exact cited 36 in × 60 ft reference. Power travel is a published $4,320 option for that listing only. Confirm final price and availability with the seller.'
   },
   {
-    id: 'mellott-stackable', family: 'conveyor', label: 'Mellott MC Stackable', manufacturer: 'Mellott',
+    id: 'mellott-stackable', family: 'conveyor', label: 'Stackable Transfer Conveyor', manufacturer: 'Mellott',
     description: 'Open-top stackable transfer conveyor with a low-profile loading hopper and truss construction.',
     length: 60, width: 36, angle: 10, lengths: [20, 40, 60], widths: [30, 36], angles: [4.5, 18],
-    specs: [{label:'Drive',value:'20 HP / 30 in · 25 HP / 36 in'}, {label:'Belt speed',value:'378 FPM'}, {label:'Frame',value:'24 in deep truss'}, {label:'MC3060 capacity',value:'300–400 STPH*'}],
+    specs: [{label:'Drive',value:'20 HP / 30 in · 25 HP / 36 in'}, {label:'Belt speed',value:'378 FPM'}, {label:'Frame',value:'24 in deep truss'}, {label:'Reference capacity',value:'300–400 STPH*'}],
     sourceIds: ['mellott-stackable', 'mellott-line'],
-    pricingNote: 'Mellott quotation required. *Capacity depends on material, inclination, and operating conditions.'
+    pricingNote: 'Supplier quotation required. *Reference capacity depends on material, inclination, and operating conditions.'
   },
   {
-    id: 'mellott-otr', family: 'conveyor', label: 'Mellott MC Over-the-Road', manufacturer: 'Mellott',
+    id: 'mellott-otr', family: 'conveyor', label: 'Road-Portable Conveyor', manufacturer: 'Mellott',
     description: 'Long-reach OTR conveyor with tubular axle support, swivel wheels, and a tail pivot.',
     length: 80, width: 36, angle: 12, lengths: [80, 100], widths: [30, 36, 42], angles: [8, 18],
     specs: [{label:'36 in standard drive',value:'30 HP'}, {label:'Belt speed',value:'350 FPM'}, {label:'Frame',value:'42 in deep truss'}, {label:'Belt',value:'3-ply · 330 PIW'}],
     sourceIds: ['mellott-otr', 'mellott-line'],
-    pricingNote: 'Mellott quotation required. Published 30 HP specification applies to the standard 36 in conveyor.'
+    pricingNote: 'Supplier quotation required. Published 30 HP specification applies to the cited standard 36 in conveyor reference.'
   },
   {
-    id: 'mellott-mc120p', family: 'crusher', label: 'Mellott MC120P · Jaw', manufacturer: 'Mellott', crusherType: 'jaw',
-    description: 'Wheeled primary jaw plant featuring the Metso C120, a grizzly feeder, and an under-crusher conveyor.',
+    id: 'mellott-mc120p', family: 'crusher', label: 'Primary Jaw Plant', manufacturer: 'Mellott', crusherType: 'jaw',
+    description: 'Wheeled primary jaw plant with a vibrating grizzly feeder and an under-crusher conveyor.',
     length: 55.7917, width: 48, angle: 12, lengths: [55.7917], widths: [48], angles: [12, 12],
     specs: [{label:'Crusher drive',value:'200 HP'}, {label:'Feed opening',value:'47 × 34 in'}, {label:'Maximum feed',value:'27 in'}, {label:'Maximum plant capacity',value:'600 STPH*'}],
     sourceIds: ['mellott-mc120p'],
-    pricingNote: 'Complete Mellott plant and options require a quote. *Published maximum; actual output is application dependent.'
+    pricingNote: 'Complete plant and options require a supplier quote. *Published reference maximum; actual output is application dependent.'
   },
   {
-    id: 'mellott-mc200hps', family: 'crusher', label: 'Mellott MC200HPS-CC · Cone', manufacturer: 'Mellott', crusherType: 'cone',
-    description: 'Closed-circuit wheeled cone plant with a Metso HP200, 6 × 16 ft three-deck screen, and four conveyors.',
+    id: 'mellott-mc200hps', family: 'crusher', label: 'Closed-Circuit Cone Plant', manufacturer: 'Mellott', crusherType: 'cone',
+    description: 'Closed-circuit wheeled cone plant with a 6 × 16 ft three-deck screen and four conveyors.',
     length: 59.625, width: 36, angle: 12, lengths: [59.625], widths: [36], angles: [12, 12],
     specs: [{label:'Crusher drive',value:'200 HP'}, {label:'Screen',value:'6 × 16 ft · 3 deck'}, {label:'Overall length',value:'59 ft 7½ in'}, {label:'Unit weight',value:'115,000 lb'}],
     sourceIds: ['mellott-mc200hps'],
-    pricingNote: 'Complete Mellott plant, starter panel, hydraulic leveling, and application capacity require a quote.'
+    pricingNote: 'Complete plant, starter panel, hydraulic leveling, and application capacity require a supplier quote.'
   },
   {
-    id: 'metso-np13', family: 'crusher', label: 'Metso NP13 · Impact', manufacturer: 'Metso · offered by Mellott', crusherType: 'impact',
+    id: 'metso-np13', family: 'crusher', label: 'Secondary Impact Crusher', manufacturer: 'Metso · offered by Mellott', crusherType: 'impact',
     description: 'Secondary/tertiary horizontal-shaft impact crusher. Support frame and material conveyors in the viewer are illustrative.',
     length: 13.0381, width: 52, angle: 12, lengths: [13.0381], widths: [52], angles: [12, 12],
     specs: [{label:'Maximum installed power',value:'400 HP'}, {label:'Feed opening',value:'52 × 22 in'}, {label:'Maximum feed',value:'14 in'}, {label:'Crushing stage',value:'Secondary / tertiary'}],
@@ -148,7 +148,7 @@ export const MODELS = [
 ];
 
 export const OPTIONS = [
-  {id:'powerTravel',label:'Power travel',description:'Powered radial movement. Published $4,320 option applies only to the Iron City 36 × 60 diesel model; other equipment needs a quote.',families:['stacker'],sourceId:'ironcity-diesel',price:4320,modelIds:['ironcity-diesel']},
+  {id:'powerTravel',label:'Power travel',description:'Powered radial movement. The published $4,320 option applies only to the exact cited 36 in × 60 ft diesel reference; other equipment needs a quote.',families:['stacker'],sourceId:'ironcity-diesel',price:4320,modelIds:['ironcity-diesel']},
   {id:'catwalk',label:'Maintenance catwalk',description:'A visible access walkway and handrails. Final access and guarding design requires supplier confirmation.',families:['stacker','conveyor'],sourceId:'mellott-radial'},
   {id:'dust',label:'Dust control package',description:'Conceptual spray bar and water line. Water requirements, guarding, and final scope require a project quote.',families:['stacker','conveyor','crusher'],sourceId:'mellott-otr'},
   {id:'magnet',label:'Suspended magnet',description:'Conceptual tramp-metal separation above the conveyor. Magnet sizing and integration require application review and a quote.',families:['conveyor','crusher']},
@@ -241,7 +241,7 @@ export function priceConfiguration(raw) {
     quoteRequired: quoteItems.length > 0,
     quoteItems,
     basis: base === null
-      ? 'Mellott/supplier quotation required. Unknown prices are excluded from the priced subtotal.'
-      : 'Iron City Supply advertised USD starting price for the exact listed size, checked December 13, 2026. Selected unpriced options are excluded. Freight, tax, installation, and availability require confirmation. This is not a Mellott quote.',
+      ? 'Supplier quotation required. Unknown prices are excluded from the priced subtotal.'
+      : 'Iron City Supply advertised USD starting price for the exact cited listing and size, checked December 13, 2026. This reference price does not price generic or custom equipment. Selected unpriced options are excluded. Freight, tax, installation, and availability require confirmation.',
   };
 }

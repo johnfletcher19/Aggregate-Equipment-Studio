@@ -32,7 +32,7 @@ function assertNormalized(config) {
   assert.deepEqual(normalizeConfig(config), config, 'normalization must be idempotent');
 }
 
-test('every family has a valid, stable, quote-required Mellott default', () => {
+test('every family has a valid, stable, quote-required supplier default', () => {
   for (const family of families) {
     const config = defaultConfig(family);
     assert.equal(config.family, family);
@@ -168,7 +168,8 @@ test('all six electric radial prices match their exact published dimensions', ()
     assert.equal(pricing.knownTotal, amount);
     assert.equal(pricing.quoteRequired, false);
     assert.ok(SOURCES.some(source => source.id === pricing.sourceId));
-    assert.match(pricing.basis, /not a Mellott quote/i);
+    assert.match(pricing.basis, /Iron City Supply/i, 'a priced reference must name its actual source supplier');
+    assert.match(pricing.basis, /does not price generic or custom equipment/i, 'the reference price must not imply generic or custom equipment has been quoted');
   }
 });
 

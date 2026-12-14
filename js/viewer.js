@@ -6,6 +6,20 @@ const IN = 0.0254;
 const UP = new THREE.Vector3(0, 1, 0);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const vector = (value) => value instanceof THREE.Vector3 ? value : new THREE.Vector3(...value);
+const THEMES = {
+  light: {
+    sky: '#edf1f2', ground: '#e0e5e6', gridMajor: '#c6cfd2', gridMinor: '#d4dcde', gridOpacity: 0.36,
+    hemisphereSky: '#ffffff', hemisphereGround: '#8d969c', hemisphereIntensity: 2.6,
+    sun: '#fff5dc', sunIntensity: 4, fill: '#c5dcf3', fillIntensity: 1.7, exposure: 1.25,
+    dimensionLine: '#687f8a', labelBackground: 'rgba(255,255,255,.94)', labelBorder: '#c2cdd0', labelText: '#344853',
+  },
+  dark: {
+    sky: '#18232e', ground: '#141e28', gridMajor: '#4c6378', gridMinor: '#304456', gridOpacity: 0.5,
+    hemisphereSky: '#c8d8ea', hemisphereGround: '#263748', hemisphereIntensity: 1.35,
+    sun: '#fff0d8', sunIntensity: 3.4, fill: '#9fbddd', fillIntensity: 1.35, exposure: 1.1,
+    dimensionLine: '#a6c0d1', labelBackground: 'rgba(28,43,57,.96)', labelBorder: '#6a879c', labelText: '#e9f1f6',
+  },
+};
 
 /** A meter-scale, illustrative equipment assembly generated from the active configuration. */
 export class EquipmentViewer {
@@ -33,7 +47,8 @@ export class EquipmentViewer {
     this.controls.minDistance = 2;
     this.controls.maxDistance = 120;
     this.controls.autoRotateSpeed = 0.65;
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#8d969c', 2.6));
+    this.hemisphere = new THREE.HemisphereLight('#ffffff', '#8d969c', 2.6);
+    this.scene.add(this.hemisphere);
     this.sun = new THREE.DirectionalLight('#fff5dc', 4.0);
     this.sun.position.set(-15, 32, 16);
     this.sun.castShadow = true;
@@ -44,9 +59,9 @@ export class EquipmentViewer {
     this.sun.shadow.camera.far = 100;
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
-    const fill = new THREE.DirectionalLight('#c5dcf3', 1.7);
-    fill.position.set(12, 15, -18);
-    this.scene.add(fill);
+    this.fill = new THREE.DirectionalLight('#c5dcf3', 1.7);
+    this.fill.position.set(12, 15, -18);
+    this.scene.add(this.fill);
     this.ground = new THREE.Mesh(new THREE.PlaneGeometry(250, 250), new THREE.MeshStandardMaterial({ color: '#e0e5e6', roughness: 1, metalness: 0 }));
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.position.y = -0.025;
@@ -67,6 +82,7 @@ export class EquipmentViewer {
     this.rollers = [];
     this.belts = [];
     this.materialFlow = [];
+    this.setTheme('light');
     this.lastTime = performance.now();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -111,7 +127,7 @@ export class EquipmentViewer {
       orange: new THREE.MeshStandardMaterial({ color: '#db652d', roughness: 0.48, metalness: 0.3 }),
       inside: new THREE.MeshStandardMaterial({ color: '#5b6261', roughness: 0.94, side: THREE.DoubleSide }),
     };
-    this.model.name = this.config.modelLabel || 'Configured equipment';
+    this.model.name = `Aggregate Equipment Studio ${this.config.family}`;
     if (this.config.family === 'crusher') this.buildCrusher();
     else this.buildConveyor();
     this.model.updateMatrixWorld(true);
@@ -124,7 +140,7 @@ export class EquipmentViewer {
     this.sun.shadow.camera.updateProjectionMatrix();
     this.sun.target.position.copy(center);
     this.sun.position.copy(center).add(new THREE.Vector3(-shadowSize * 0.7, 32, 20));
-    this.renderer.domElement.setAttribute('aria-label', `Interactive 3D model of ${this.config.modelLabel}. ${this.config.family}, ${this.config.length} foot configuration. Drag to orbit and scroll to zoom.`);
+    this.renderer.domElement.setAttribute('aria-label', `Aggregate Equipment Studio interactive 3D ${this.config.family} model, ${this.config.length} foot configuration. Drag to orbit and scroll to zoom.`);
     this.fitCamera(previousFamily === this.config.family);
     this.setOperating(this.operating);
   }
@@ -349,8 +365,6 @@ export class EquipmentViewer {
       const p = point(-length * 0.25, -0.5, -width * 0.65);
       this.box(this.model, [0.75, 0.67, 0.55], [p.x, 0.52, p.z - 0.55], 'blue', 'Dust suppression pump');
     }
-    const brand = this.config.modelId?.startsWith('ironcity') ? 'IRON CITY' : 'MELLOTT';
-    this.addPlaque(boom, [length * 0.1, -0.22, width / 2 + 0.19], brand, Math.min(length * 0.16, 2.3));
     if (this.config.modelId === 'ironcity-diesel') {
       const p = point(-length * 0.17, -0.5, -width * 0.6);
       this.box(this.model, [1.05, 0.72, 0.64], [p.x, 1.22, p.z - 0.37], 'darkPaint', 'Diesel hydraulic power unit');
@@ -452,7 +466,6 @@ export class EquipmentViewer {
         this.box(machine, [0.65, 0.46, 0.45], [chassisLength * 0.27, 1.51, z], 'blue', 'Remote powered travel module');
       }
     }
-    this.addPlaque(machine, [-chassisLength * 0.1, 1.19, chassisWidth / 2 + 0.015], 'MELLOTT', 1.8);
   }
 
   roadChassis(parent, length, width, deckY = 1.3) {
@@ -550,7 +563,6 @@ export class EquipmentViewer {
       this.box(plant, [0.9, 0.72, 0.72], [coneX - 1.32, 1.87, 0.8], 'blue', 'Dust suppression package');
       this.beam(plant, [coneX, 3.95, -1.1], [coneX, 3.95, 0.7], 0.045, 'blue');
     }
-    this.addPlaque(plant, [-overall * 0.22, 1.36, chassisWidth / 2 + 0.025], 'MELLOTT', 2.0);
   }
 
   buildImpactUnit() {
@@ -620,35 +632,21 @@ export class EquipmentViewer {
       const eye = this.mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 16), 'darkPaint', unit, [x, 3.58, 0]);
       eye.rotation.y = Math.PI / 2;
     }
-    this.addPlaque(unit, [length * 0.23, 2.88, width / 2 + 0.07], 'METSO NP13', 1.45);
-  }
-
-  addPlaque(parent, position, text, width = 1.8) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 96;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#263640'; ctx.fillRect(0, 0, 512, 96);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 63px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 51);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
-    const plaque = this.mesh(new THREE.PlaneGeometry(width, width * 96 / 512), material, parent, position, 'Mellott identification');
-    plaque.castShadow = false;
   }
 
   label(text, position, scale = 1) {
     const canvas = document.createElement('canvas');
     canvas.width = 512; canvas.height = 112;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'rgba(255,255,255,.94)';
+    const palette = THEMES[this.theme || 'light'];
+    ctx.fillStyle = palette.labelBackground;
     ctx.beginPath(); ctx.roundRect(4, 8, 504, 96, 22); ctx.fill();
-    ctx.strokeStyle = '#c2cdd0'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#344853'; ctx.font = '600 37px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = palette.labelBorder; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = palette.labelText; ctx.font = '600 37px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, 256, 58);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false, transparent: true }));
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: false, transparent: true, toneMapped: false }));
     sprite.position.copy(vector(position));
     sprite.scale.set(scale * 3.8, scale * 0.83, 1);
     sprite.renderOrder = 10;
@@ -659,7 +657,7 @@ export class EquipmentViewer {
     const { min, max } = this.bounds;
     const size = this.bounds.getSize(new THREE.Vector3());
     const pad = Math.max(size.x * 0.04, 0.85);
-    const material = new THREE.LineBasicMaterial({ color: '#687f8a', transparent: true, opacity: 0.8, depthTest: false });
+    const material = new THREE.LineBasicMaterial({ color: THEMES[this.theme || 'light'].dimensionLine, transparent: true, opacity: 0.8, depthTest: false, toneMapped: false });
     const line = (points) => {
       const geometry = new THREE.BufferGeometry().setFromPoints(points.map(vector));
       const mesh = new THREE.Line(geometry, material);
@@ -727,6 +725,35 @@ export class EquipmentViewer {
     return this.dimensionsVisible;
   }
 
+  setTheme(theme = 'light') {
+    this.theme = theme === 'dark' ? 'dark' : 'light';
+    const palette = THEMES[this.theme];
+    this.scene.background.set(palette.sky);
+    this.scene.fog.color.set(palette.sky);
+    this.ground.material.color.set(palette.ground);
+    this.hemisphere.color.set(palette.hemisphereSky);
+    this.hemisphere.groundColor.set(palette.hemisphereGround);
+    this.hemisphere.intensity = palette.hemisphereIntensity;
+    this.sun.color.set(palette.sun);
+    this.sun.intensity = palette.sunIntensity;
+    this.fill.color.set(palette.fill);
+    this.fill.intensity = palette.fillIntensity;
+    this.renderer.toneMappingExposure = palette.exposure;
+    const major = new THREE.Color(palette.gridMajor), minor = new THREE.Color(palette.gridMinor);
+    const positions = this.grid.geometry.attributes.position, colors = this.grid.geometry.attributes.color;
+    for (let i = 0; i < positions.count; i++) {
+      const color = positions.getX(i) === 0 || positions.getZ(i) === 0 ? major : minor;
+      colors.setXYZ(i, color.r, color.g, color.b);
+    }
+    colors.needsUpdate = true;
+    this.grid.material.opacity = palette.gridOpacity;
+    if (this.bounds) {
+      this.clearGroup(this.dimensions);
+      this.makeDimensions();
+    }
+    return this.theme;
+  }
+
   setOperating(operating) {
     this.operating = Boolean(operating);
     for (const rock of this.materialFlow) rock.mesh.visible = this.operating;
@@ -748,9 +775,10 @@ export class EquipmentViewer {
     // Export the actual generated geometry, including every selected attachment.
     // OBJ is widely readable, while avoiding a fabrication/CAD accuracy claim.
     this.model.updateMatrixWorld(true);
-    const filename = (this.config?.modelLabel || 'mellott-equipment').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const lines = ['# Mellott configured demonstration model', '# Units: meters. Illustrative geometry; not manufacturing drawings.', `mtllib ${filename}.mtl`];
-    const materialLines = ['# Materials for Mellott demonstration model'];
+    const family = ['stacker', 'conveyor', 'crusher'].includes(this.config?.family) ? this.config.family : 'equipment';
+    const filename = `aggregate-equipment-studio-${family}`;
+    const lines = ['# Aggregate Equipment Studio configured demonstration model', '# Units: meters. Illustrative geometry; not manufacturing drawings.', `mtllib ${filename}.mtl`];
+    const materialLines = ['# Materials for Aggregate Equipment Studio demonstration model'];
     const materialNames = new Map();
     let offset = 1, objectIndex = 0;
     this.model.traverse((mesh) => {
